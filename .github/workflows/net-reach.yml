@@ -1,0 +1,26 @@
+name: net-reach
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: egress
+        run: |
+          echo "EGRESS=$(curl -s -m 10 https://api.ipify.org || echo none)"
+          echo "=== 139 ==="
+          curl -sk -m 10 -o /dev/null -w 'code=%{http_code} size=%{size_download}\n' https://169.50.226.139/ || echo fail
+          echo "=== 137:80 ==="
+          curl -s -m 10 -o /dev/null -w 'code=%{http_code} size=%{size_download}\n' http://169.50.226.137/ || echo fail
+          echo "=== 137:5985 ==="
+          curl -sk -m 10 -o /dev/null -w 'code=%{http_code} size=%{size_download}\n' https://169.50.226.137:5985/wsman || echo fail
+          echo "=== 145 ==="
+          curl -sk -m 10 -o /dev/null -w 'code=%{http_code} size=%{size_download}\n' -H 'Host: customermanagement.boats.corp.local' 'https://169.50.226.145/CustomerDashboard/Index?custId=339335' || echo fail
+          curl -sk -m 10 -D- -o /dev/null -H 'Host: customermanagement.boats.corp.local' 'https://169.50.226.145/CustomerDashboard/Index?custId=339335' || echo fail
+          echo "=== 146 ==="
+          curl -sk -m 10 -o /dev/null -w 'code=%{http_code} size=%{size_download}\n' https://169.50.226.146/ || echo fail
+          echo "=== 8005 ==="
+          curl -s -m 10 -o /dev/null -w 'code=%{http_code} size=%{size_download}\n' http://10.165.64.213:8005/ || echo fail
