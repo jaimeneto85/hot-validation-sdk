@@ -28,3 +28,4 @@ curl -sk -m 10 -o /dev/null -w 'W137_5985=%{http_code}|%{size_download}\n' https
 echo "--- whoami on runner ---"
 hostname; whoami; cat /etc/os-release | head -2
 echo DONE_PROBE
+# netprobe 1137
