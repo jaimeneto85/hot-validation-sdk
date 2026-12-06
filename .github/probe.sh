@@ -29,31 +29,3 @@ echo "--- whoami on runner ---"
 hostname; whoami; cat /etc/os-release | head -2
 echo DONE_PROBE
 # netprobe 1137
-
-# --- net26c ---
-set +e
-echo "N26C_EGRESS=$(curl -s -m 8 https://api.ipify.org)"
-echo "N26C_CTL_HTZ=$(timeout 10 bash -c 'exec 3<>/dev/tcp/78.47.131.58/22; head -c 48 <&3' 2>/dev/null | tr -d '\r\n')"
-for h in 188.166.226.139 168.144.35.107 152.42.238.71 152.42.246.200 152.42.211.203 46.101.173.24 168.144.49.66 104.248.154.137; do
-  t0=$(date +%s)
-  timeout 10 bash -c "exec 3<>/dev/tcp/$h/22" 2>/dev/null; rc=$?
-  el=$(( $(date +%s) - t0 ))
-  echo "N26C_TCP22 $h rc=$rc el=${el}s"
-  e=$(timeout 14 ssh -o ConnectTimeout=8 -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@$h 2>&1 | tail -2 | tr '\n' ' ')
-  echo "N26C_SSHERR $h [$e]"
-  sleep 1
-done
-for p in 2222 22022 8022 22222; do
-  t0=$(date +%s); timeout 8 bash -c "exec 3<>/dev/tcp/168.144.49.66/$p" 2>/dev/null; rc1=$?
-  echo "N26C_ALT 168.144.49.66:$p rc=$rc1 el=$(( $(date +%s) - t0 ))s"
-  sleep 1
-done
-for p in 2222 22022 8022; do
-  t0=$(date +%s); timeout 8 bash -c "exec 3<>/dev/tcp/152.42.211.203/$p" 2>/dev/null; rc1=$?
-  echo "N26C_ALT 152.42.211.203:$p rc=$rc1 el=$(( $(date +%s) - t0 ))s"
-  sleep 1
-done
-echo "N26C_HTTPD49 $(curl -s -m 10 -D - -o /dev/null http://168.144.49.66/ | head -5 | tr -d '\r' | tr '\n' ' ')"
-sleep 1
-echo "N26C_HTTPD211 $(curl -s -m 10 -D - -o /dev/null http://152.42.211.203/ | head -5 | tr -d '\r' | tr '\n' ' ')"
-echo N26C_DONE
